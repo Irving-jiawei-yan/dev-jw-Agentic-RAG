@@ -1,7 +1,3 @@
-
-
-
-
 class Config:
     def __init__(self):
         self.chatmodel_base_url = "https://api.baichuan-ai.com/v1/"
