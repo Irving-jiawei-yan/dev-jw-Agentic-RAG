@@ -1,0 +1,9 @@
+chat_model_name: qwen3.8-flash
+# chat_model_name: qwen3.5-9b-gptq
+chat_api_key: dummy-key
+chat_api_base: http://host.docker.internal:8001/v1
+# chat_extra_body: {"chat_template_kwargs": {"enable_thinking": False} }
+# embedding_model_name: bge-m3
+embedding_model_name: qwen3.7-text-embedding-flash
+embedding_api_key: dummy-key
+embedding_api_base: http://host.docker.internal:8007/v1

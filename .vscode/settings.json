@@ -1,0 +1,15 @@
+{
+    "python.analysis.indexing": true,
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.autoImportCompletionsForAllSymbols": true,
+    "python.analysis.packageIndexDepths": [
+        {
+            "name": "*",
+            "depth": 3,
+            "includeAllSymbols": true
+        }
+    ],
+    "python.analysis.useLibraryCodeForTypes": true,
+    "python.analysis.completeFunctionParens": true,
+    "python.analysis.importFormat": "relative"
+}
