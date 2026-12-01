@@ -1,0 +1,185 @@
+version: "3.8"
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: always
+    mem_limit: 2g
+    ports:
+      - "9090:9090"
+    volumes:
+      - D:\docker_desktop_data\compose_service\prometheus.yml:/etc/prometheus/prometheus.yml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: always
+    mem_limit: 2g
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+
+  # vllm-bge-m3:
+  #   image: vllm/vllm-openai:latest
+  #   container_name: vllm-bge-m3
+  #   restart: always
+  #   gpus: all
+  #   ipc: host
+  #   ports:
+  #     - "8007:8000"
+  #   volumes:
+  #     - E:/Models/LLM/bge-m3:/model
+  #   command: >
+  #     /model
+  #     --served-model-name bge-m3
+  #     --host 0.0.0.0
+  #     --port 8000
+  #     --gpu-memory-utilization 0.7
+  #     --max-model-len 8192
+  #     --dtype auto
+  #     --tensor-parallel-size 1
+  #     --hf-overrides '{"architectures": ["BgeM3EmbeddingModel"]}'
+  #     --override-pooler-config '{"pooling_type": "CLS"}'
+  #     --task embedding
+
+  # Milvus 依赖 etcd（Woodpecker内置，移除minio）
+  milvus-etcd:
+    image: milvusdb/etcd:3.5.25-r1
+    container_name: milvus-etcd
+    restart: always
+    mem_limit: 512m
+    command: etcd -advertise-client-urls=http://127.0.0.1:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+    volumes:
+      - /mnt/d/docker_desktop_data/docker_volumes/milvus_etcd_data:/etcd
+
+  # Milvus 2.6.27 GPU版 内置Woodpecker
+  milvus:
+    image: milvusdb/milvus:v2.6.27-gpu
+    container_name: milvus-standalone
+    restart: always
+    mem_limit: 6g
+    gpus:
+      - device=0
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    environment:
+      ETCD_ENDPOINTS: milvus-etcd:2379
+      # Woodpecker 内置，不需要MINIO配置
+      MILVUS_STORAGE_TYPE: woodpecker
+    volumes:
+      - /mnt/d/docker_desktop_data/docker_volumes/:/var/lib/milvus
+    depends_on:
+      - milvus-etcd
+
+  # MySQL8
+  mysql:
+    image: mysql:8
+    container_name: mysql8
+    restart: always
+    mem_limit: 2g
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: business_db
+      TZ: Asia/Shanghai
+    command:
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --max_connections=300
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  # Elasticsearch 8.19.21
+  elasticsearch:
+    image: elasticsearch:8.19.21
+    container_name: es8
+    restart: unless-stopped
+    mem_limit: 3g
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms2g -Xmx2g
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - TZ=Asia/Shanghai
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - /mnt/d/docker_desktop_data/docker_volumes/es_data:/usr/share/elasticsearch/data
+
+volumes:
+  milvus-etcd-data:
+  milvus-data:
+  mysql-data:
+  es-data:
+
+
+
+
+
+# version: "3.8"
+
+# services:
+#   prometheus:
+#     image: prom/prometheus:latest
+#     container_name: prometheus
+#     restart: always
+#     mem_limit: 2g
+#     ports:
+#       - "9090:9090"
+#     volumes:
+#       - D:\docker_desktop_data\compose_service\prometheus.yml:/etc/prometheus/prometheus.yml
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   grafana:
+#     image: grafana/grafana:latest
+#     container_name: grafana
+#     restart: always
+#     mem_limit: 2g
+#     depends_on:
+#       - prometheus
+#     ports:
+#       - "3000:3000"
+#     environment:
+#       - GF_SECURITY_ADMIN_USER=admin
+#       - GF_SECURITY_ADMIN_PASSWORD=admin
+#   vllm-bge-m3:
+#     image: vllm/vllm-openai:latest
+#     container_name: vllm-bge-m3
+#     restart: always
+#     gpus: all
+#     ipc: host
+#     ports:
+#       - "8007:8000"
+#     volumes:
+#       - E:/Models/LLM/bge-m3:/model
+#     command: >
+#       /model
+#       --served-model-name bge-m3
+#       --host 0.0.0.0
+#       --port 8000
+#       --gpu-memory-utilization 0.7
+#       --max-model-len 8192
+#       --dtype auto
+#       --tensor-parallel-size 1
+#       --hf-overrides '{"architectures": ["BgeM3EmbeddingModel"]}'
+#       --override-pooler-config '{"pooling_type": "CLS"}'
+#       --task embedding

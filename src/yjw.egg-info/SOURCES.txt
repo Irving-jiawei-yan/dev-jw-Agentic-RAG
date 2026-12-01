@@ -1,5 +1,0 @@
-pyproject.toml
-src/yjw.egg-info/PKG-INFO
-src/yjw.egg-info/SOURCES.txt
-src/yjw.egg-info/dependency_links.txt
-src/yjw.egg-info/top_level.txt

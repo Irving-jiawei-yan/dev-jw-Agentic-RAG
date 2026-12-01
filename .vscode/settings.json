@@ -1,4 +1,22 @@
+// {
+//     "python.analysis.indexing": true,
+//     "python.analysis.autoImportCompletions": true,
+//     "python.analysis.autoImportCompletionsForAllSymbols": true,
+//     "python.analysis.packageIndexDepths": [
+//         {
+//             "name": "*",
+//             "depth": 3,
+//             "includeAllSymbols": true
+//         }
+//     ],
+//     "python.analysis.useLibraryCodeForTypes": true,
+//     "python.analysis.completeFunctionParens": true,
+//     "python.analysis.importFormat": "relative"
+// }
+
+
 {
+    // Python Pylance 配置
     "python.analysis.indexing": true,
     "python.analysis.autoImportCompletions": true,
     "python.analysis.autoImportCompletionsForAllSymbols": true,
@@ -11,5 +29,22 @@
     ],
     "python.analysis.useLibraryCodeForTypes": true,
     "python.analysis.completeFunctionParens": true,
-    "python.analysis.importFormat": "relative"
+    "python.analysis.importFormat": "relative",
+
+    // Claude Code 第三方模型配置（新增）
+    "claudeCode.environmentVariables": [
+        {
+            "name": "ANTHROPIC_BASE_URL",
+            "value": "https://dashscope.aliyuncs.com/compatible-mode/v1/anthropic"
+        },
+        {
+            "name": "ANTHROPIC_AUTH_TOKEN",
+            "value": "sk-ws-H.YLDMIIL.oWX4.MEUCIQCmRs-dO5R1j8ZA5B1PAYefoj2aEkJaScE8ZbPwqd3tiAIgXSI3HGkiAXGxET_-lz5C5U4ecjyPhw3n9HqRPHLTlP0"
+        },
+        {
+            "name": "ANTHROPIC_MODEL",
+            "value": "qwen4-max"
+        }
+    ],
+     "fallbackModel": ["qwen4-max", "kimi-k3.1-pro", "deepseek-v4.1-flash-1017"]
 }
